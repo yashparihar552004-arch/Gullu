@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Gulluuuu ❤️</title>
+    <style>
+        /* Prevents weird scrolling on mobile */
+        * { touch-action: manipulation; }
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Roboto, sans-serif; background: #ffafbd; }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+            width: 90%;
+        }
+
+        /* Pulsing Heart */
+        .heart-icon {
+            background-color: #ff4b2b;
+            display: inline-block;
+            height: 70px;
+            width: 70px;
+            position: relative;
+            transform: rotate(-45deg);
+            animation: heartbeat 1.2s infinite;
+            box-shadow: 0 0 30px #ff4b2b;
+            margin-bottom: 50px;
+        }
+        .heart-icon:before, .heart-icon:after {
+            content: "";
+            background-color: #ff4b2b;
+            border-radius: 50%;
+            height: 70px;
+            width: 70px;
+            position: absolute;
+        }
+        .heart-icon:before { top: -35px; left: 0; }
+        .heart-icon:after { left: 35px; top: 0; }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            50% { transform: rotate(-45deg) scale(1.2); }
+        }
+
+        h1 { font-size: 2.2rem; margin: 0; text-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        p { font-size: 1.1rem; margin-top: 15px; }
+
+        .btn-wrap {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column; /* Stacked for mobile easy-reach */
+            align-items: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        #yes-btn { background: #ff4b2b; color: white; width: 200px; z-index: 5; }
+
+        #no-btn { 
+            background: white; 
+            color: #ff4b2b; 
+            width: 200px;
+            position: absolute; /* Allows free movement */
+            transition: left 0.1s ease, top 0.1s ease;
+            z-index: 100;
+        }
+
+        #success-msg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #ff4b2b;
+            z-index: 10000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+        #success-msg.show { display: flex; }
+        #success-msg h2 { font-size: 2.5rem; color: white; margin: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="ui-overlay">
+        <div class="heart-icon"></div>
+        <h1>Gulluuuu... ❤️</h1>
+        <p>Will you be my Valentine and <br>can you come for a <br><strong>MOVIE DATE</strong> with me?</p>
+        
+        <div class="btn-wrap">
+            <button id="yes-btn" onclick="celebrate()">YES!</button>
+            <button id="no-btn" onmouseover="moveNo()" onclick="moveNo()" ontouchstart="moveNo()">No</button>
+        </div>
+    </div>
+
+    <div id="success-msg">
+        <h2>YEAH!!!! 🎉</h2>
+        <h2 style="font-size: 1.8rem;">I LOVE YOU GULLUUUU ❤️🍿</h2>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        // Setup Three.js background
+        let scene = new THREE.Scene();
+        let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        let renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Falling Hearts Background
+        let hearts = [];
+        const heartShape = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+        for(let i=0; i<50; i++) {
+            let h = new THREE.Mesh(heartShape, mat);
+            h.position.set(Math.random()*10-5, Math.random()*10-5, Math.random()*5-2);
+            hearts.push(h);
+            scene.add(h);
+        }
+        camera.position.z = 5;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            hearts.forEach(h => {
+                h.position.y -= 0.01;
+                h.rotation.z += 0.01;
+                if(h.position.y < -3) h.position.y = 3;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- MOBILE FRIENDLY MOVE LOGIC ---
+        const noBtn = document.getElementById('no-btn');
+        function moveNo() {
+            // Ensure it moves within the screen bounds
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            noBtn.style.position = 'fixed'; // Takes it out of the layout flow
+        }
+
+        function celebrate() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            document.getElementById('success-msg').classList.add('show');
+        }
+
+        // Fix resize for mobile orientation changes
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+    </script>
+</body>
+</html>
